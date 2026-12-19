@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="맥에서 따로 보이는 한글 자모를 한 번에 합치세요. 서버에 파일을 보내지 않고 이 브라우저 안에서 처리합니다.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>모아쓰기 · 한글 파일명 정리</title>
+  <link rel="icon" type="image/svg+xml" href="./moa.svg">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./core.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M9.3 9.1a2.75 2.75 0 0 1 5.45.55c0 2.3-2.75 2.1-2.75 4M12 17h.01" /></symbol>
+ <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 13.8A9 9 0 0 1 10.2 3.2a8.95 8.95 0 1 0 10.6 10.6Z"/></symbol>
+ <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 14v3"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+ <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="save" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+ <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></symbol>
+ <symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><circle cx="9" cy="9" r="1.7"/><path d="m4 18 4.4-4.4 2.3 2.3 5-5L21 16"/></symbol>
+ <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+ <symbol id="code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+ <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="m10 8 6 4-6 4Z"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="undo" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></symbol>
+</svg>
+<header>
+ <div class="bar">
+  <div class="brand"><img src="./moa.svg" width="42" height="42" alt="">모아쓰기</div>
+  <nav aria-label="도구">
+   <button id="guide"><svg><use href="#help"/></svg>사용법</button>
+   <span class="divider"></span>
+   <button id="theme" class="square" aria-label="어두운 화면으로 전환" title="어두운 화면으로 전환"><svg><use href="#moon"/></svg></button>
+  </nav>
+ </div>
+</header>
+<main>
+ <section class="intro">
+  <h1>흩어진 한글을 <span>한 번에<svg viewBox="0 0 158 17" preserveAspectRatio="none" aria-hidden="true"><path d="M4 13 Q68 -1 152 7" fill="none" stroke="#FFCF46" stroke-width="7" stroke-linecap="round"/></svg></span> 모아요</h1>
+  <p>맥에서 자음과 모음이 분리된 파일 이름을 깔끔하게 정리해요.</p>
+ </section>
+ <section id="drop" aria-label="파일 놓기">
+  <div class="dropInner">
+   <img class="art" src="./folder.svg" width="234" height="134" draggable="false" alt="">
+   <div class="prompt">
+    <h2 id="call">파일을 여기에 끌어다 놓으세요</h2>
+    <p id="smallCall" hidden>여기에 파일을 더 놓을 수 있어요.</p>
+   </div>
+   <button class="primary" id="choose"><svg><use href="#plus"/></svg><span>파일 선택</span></button>
+  </div>
+  <input id="pick" type="file" multiple hidden>
+ </section>
+ <p class="privacy"><svg><use href="#lock"/></svg>파일은 서버에 전송되지 않고 이 기기에서만 처리돼요.</p>
+ <section class="review" aria-labelledby="previewTitle">
+  <div class="sectionHead">
+   <div class="left"><h2 id="previewTitle">미리보기</h2><span class="tag" id="count">예시</span></div>
+   <div class="actions">
+    <label class="toggle"><input type="checkbox" id="compat"><span class="switch"></span><span>ㄱㅏ 형태도 합치기</span></label>
+    <button class="square" id="explain" title="ㄱㅏ 형태도 합치기 설명" aria-label="ㄱㅏ 형태도 합치기 설명"><svg><use href="#help"/></svg></button>
+    <button id="clear" hidden>목록 비우기</button>
+   </div>
+  </div>
+  <div class="table">
+   <div class="row labels"><div>변경 전</div><div></div><div>변경 후</div><div></div></div>
+   <div id="rows"></div>
+  </div>
+  <div id="tray" hidden>
+   <div class="result"><strong id="summary"></strong><span id="detail"></span></div>
+   <button id="save" class="primary"><svg><use href="#save"/></svg><span>이름 바꿔 받기</span></button>
+   <button id="stop" class="secondary" hidden>취소</button>
+   <progress id="progress" max="1" value="0" hidden></progress>
+  </div>
+  <p id="feedback" aria-live="polite" role="status"></p>
+ </section>
+ <footer>
+  <span>원본 파일과 확장자는 그대로 유지돼요.</span>
+  <button id="how">저장 방식 알아보기</button>
+ </footer>
+</main>
+<dialog aria-labelledby="modalTitle">
+ <div class="dialogHead"><div class="brand"><img src="./moa.svg" width="32" height="32" alt=""><h2 id="modalTitle"></h2></div>
+  <button class="square" id="close" aria-label="닫기"><svg><use href="#x"/></svg></button>
+ </div>
+ <div id="helpBody"></div>
+ <button class="primary" id="ok">확인</button>
+</dialog>
+</body>
+</html>
